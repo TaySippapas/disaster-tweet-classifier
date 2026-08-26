@@ -15,7 +15,12 @@ BASE_MODEL = "unsloth/Llama-3.2-1B-Instruct"
 
 def load_model(base_model: str = BASE_MODEL, hf_token: str | None = None):
     hf_token = hf_token or os.environ["HF_TOKEN"]
-    dtype = torch.float16 if torch.cuda.is_available() else torch.float32
+    cuda_available = torch.cuda.is_available()
+    dtype = torch.float16 if cuda_available else torch.float32
+    # "auto" makes accelerate compute a multi-device dispatch plan, which on a
+    # CPU-only host can misjudge available memory and demand disk offloading
+    # for a model this small. Pin straight to "cpu" in that case instead.
+    device_map = "auto" if cuda_available else "cpu"
 
     tokenizer = AutoTokenizer.from_pretrained(base_model, token=hf_token)
     tokenizer.pad_token = tokenizer.eos_token
@@ -24,7 +29,7 @@ def load_model(base_model: str = BASE_MODEL, hf_token: str | None = None):
         base_model,
         token=hf_token,
         dtype=dtype,
-        device_map="auto",
+        device_map=device_map,
     )
 
     return model, tokenizer
