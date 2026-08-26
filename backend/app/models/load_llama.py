@@ -13,16 +13,17 @@ load_dotenv()
 BASE_MODEL = "unsloth/Llama-3.2-1B-Instruct"
 
 
-def load_model():
-    hf_token = os.environ["HF_TOKEN"]
+def load_model(base_model: str = BASE_MODEL, hf_token: str | None = None):
+    hf_token = hf_token or os.environ["HF_TOKEN"]
+    dtype = torch.float16 if torch.cuda.is_available() else torch.float32
 
-    tokenizer = AutoTokenizer.from_pretrained(BASE_MODEL, token=hf_token)
+    tokenizer = AutoTokenizer.from_pretrained(base_model, token=hf_token)
     tokenizer.pad_token = tokenizer.eos_token
 
     model = AutoModelForCausalLM.from_pretrained(
-        BASE_MODEL,
+        base_model,
         token=hf_token,
-        torch_dtype=torch.float16,
+        dtype=dtype,
         device_map="auto",
     )
 
