@@ -9,6 +9,7 @@ services:
       LORA_ADAPTER_DIR: /app/models/llama-1b-disaster-lora
     volumes:
       - ./models:/app/models:ro
+      - hf-cache:/root/.cache/huggingface
 
   frontend:
     build:
@@ -19,3 +20,6 @@ services:
       - "3000:80"
     depends_on:
       - backend
+
+volumes:
+  hf-cache:

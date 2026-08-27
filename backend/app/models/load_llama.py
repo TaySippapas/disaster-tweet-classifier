@@ -17,10 +17,12 @@ def load_model(base_model: str = BASE_MODEL, hf_token: str | None = None):
     hf_token = hf_token or os.environ["HF_TOKEN"]
     cuda_available = torch.cuda.is_available()
     dtype = torch.float16 if cuda_available else torch.float32
-    # "auto" makes accelerate compute a multi-device dispatch plan, which on a
-    # CPU-only host can misjudge available memory and demand disk offloading
-    # for a model this small. Pin straight to "cpu" in that case instead.
-    device_map = "auto" if cuda_available else "cpu"
+    # A string device_map (even "cpu") routes through accelerate's meta-tensor
+    # dispatch path, which is fragile with this transformers/accelerate combo
+    # and can raise "Cannot copy out of meta tensor". Only pass a device_map
+    # when there's a GPU to dispatch across; leaving it unset loads straight
+    # onto CPU via the standard path.
+    device_map = "auto" if cuda_available else None
 
     tokenizer = AutoTokenizer.from_pretrained(base_model, token=hf_token)
     tokenizer.pad_token = tokenizer.eos_token
