@@ -1,29 +1,50 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Work+Sans:wght@400;500;600&display=swap");
+
+:root {
+  --bg: #faf7f2;
+  --surface: #ffffff;
+  --ink: #221f1a;
+  --ink-soft: #6b6459;
+  --line: #e5ddd0;
+  --accent: #9a4b32;
+  --accent-soft: #f3e2d9;
+  --clear: #3f6b53;
+  --clear-soft: #e2ebe2;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Work Sans", "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
-  font-family: system-ui, sans-serif;
-  max-width: 640px;
-  margin: 3rem auto;
-  padding: 0 1rem;
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
 }
 
-textarea {
-  display: block;
-  width: 100%;
-  min-height: 6rem;
-  margin: 0.5rem 0;
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.result-card {
-  margin-top: 1rem;
-  padding: 0.75rem 1rem;
-  border-radius: 0.5rem;
-}
-
-.result-card.disaster {
-  background: #fde2e2;
-  color: #7a1212;
-}
-
-.result-card.not-disaster {
-  background: #e2f7e2;
-  color: #144d14;
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }

@@ -1,0 +1,42 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 7rem 2rem 4rem;
+}
+
+.page__inner {
+  width: 100%;
+  max-width: 720px;
+}
+
+.page__eyebrow {
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  animation: rise 0.5s ease both;
+}
+
+.page__title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2.75rem, 7vw, 4rem);
+  line-height: 1.08;
+  margin: 0 0 1.1rem;
+  animation: rise 0.5s 0.05s ease both;
+}
+
+.page__subtitle {
+  margin: 0 0 3.25rem;
+  color: var(--ink-soft);
+  font-size: 1.25rem;
+  line-height: 1.6;
+  max-width: 44ch;
+  animation: rise 0.5s 0.1s ease both;
+}
+
+.page__panel {
+  animation: rise 0.5s 0.15s ease both;
+}
