@@ -17,6 +17,7 @@ describe("Home", () => {
           text: "Fire downtown!",
           is_disaster: true,
           label: "disaster",
+          score: 0.94,
         }),
       }),
     );
@@ -29,6 +30,7 @@ describe("Home", () => {
 
     await waitFor(() => {
       expect(screen.getByRole("status")).toHaveTextContent("disaster");
+      expect(screen.getByRole("status")).toHaveTextContent("94% confident");
     });
   });
 

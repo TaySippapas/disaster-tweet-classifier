@@ -11,3 +11,4 @@ class PredictResponse(BaseModel):
     text: str
     is_disaster: bool
     label: Literal["disaster", "not disaster"]
+    score: float = Field(ge=0.0, le=1.0, description="Probability the tweet describes a real disaster")

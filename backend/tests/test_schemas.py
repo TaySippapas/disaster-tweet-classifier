@@ -15,6 +15,12 @@ def test_predict_request_rejects_empty_text():
 
 
 def test_predict_response_label_matches_is_disaster():
-    resp = PredictResponse(text="x", is_disaster=True, label="disaster")
+    resp = PredictResponse(text="x", is_disaster=True, label="disaster", score=0.87)
     assert resp.is_disaster is True
     assert resp.label == "disaster"
+    assert resp.score == 0.87
+
+
+def test_predict_response_rejects_score_out_of_range():
+    with pytest.raises(ValidationError):
+        PredictResponse(text="x", is_disaster=True, label="disaster", score=1.5)

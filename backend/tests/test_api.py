@@ -13,6 +13,7 @@ class FakeClassifier:
             text=text,
             is_disaster=is_disaster,
             label="disaster" if is_disaster else "not disaster",
+            score=0.93 if is_disaster else 0.07,
         )
 
 
@@ -36,6 +37,7 @@ def test_predict_returns_200_on_valid_input(client):
     body = response.json()
     assert body["is_disaster"] is True
     assert body["label"] == "disaster"
+    assert body["score"] == 0.93
 
 
 def test_predict_returns_422_on_empty_text(client):

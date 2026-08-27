@@ -2,6 +2,7 @@ export interface PredictResponse {
   text: string;
   is_disaster: boolean;
   label: "disaster" | "not disaster";
+  score: number;
 }
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";

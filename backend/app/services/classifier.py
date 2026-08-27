@@ -37,12 +37,29 @@ def parse_is_disaster(generated_text: str) -> bool:
     return bool(match and match.group(1).upper() == "YES")
 
 
+def disaster_score_from_scores(generated_ids: list[int], scores, yes_id: int, no_id: int) -> float | None:
+    """Probability of "disaster" read off the model's logits at the token
+    position where it commits to YES vs NO, restricted to just those two
+    candidates. Returns None if that token never appears in the generation
+    (e.g. the model didn't follow the expected "Answer: YES/NO" format).
+    """
+    step = next((i for i, tid in enumerate(generated_ids) if tid in (yes_id, no_id)), None)
+    if step is None:
+        return None
+    step_logits = scores[step][0]
+    yes_vs_no = torch.stack([step_logits[yes_id], step_logits[no_id]])
+    probs = torch.softmax(yes_vs_no, dim=0)
+    return probs[0].item()
+
+
 class ClassifierService:
     """Lazily loads the base model + LoRA adapter on first use."""
 
     def __init__(self):
         self._model = None
         self._tokenizer = None
+        self._yes_id = None
+        self._no_id = None
 
     def _ensure_loaded(self):
         if self._model is not None:
@@ -52,6 +69,11 @@ class ClassifierService:
         model.eval()
         self._model = model
         self._tokenizer = tokenizer
+        # The training target is the literal string "Answer: YES"/"Answer: NO",
+        # so tokenizing " YES"/" NO" (leading space, no special tokens) gives the
+        # same token the model actually emits at that position.
+        self._yes_id = tokenizer(" YES", add_special_tokens=False)["input_ids"][0]
+        self._no_id = tokenizer(" NO", add_special_tokens=False)["input_ids"][0]
 
     def predict(self, text: str) -> PredictResponse:
         self._ensure_loaded()
@@ -63,15 +85,24 @@ class ClassifierService:
                 max_new_tokens=10,
                 do_sample=False,
                 pad_token_id=self._tokenizer.eos_token_id,
+                output_scores=True,
+                return_dict_in_generate=True,
             )
-        generated = self._tokenizer.decode(
-            output[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True
-        )
-        is_disaster = parse_is_disaster(generated)
+        generated_ids = output.sequences[0][inputs["input_ids"].shape[1]:].tolist()
+        generated_text = self._tokenizer.decode(generated_ids, skip_special_tokens=True)
+
+        score = disaster_score_from_scores(generated_ids, output.scores, self._yes_id, self._no_id)
+        is_disaster = parse_is_disaster(generated_text)
+        if score is None:
+            # Model didn't emit YES/NO as a single token in this generation;
+            # fall back to a confident score matching the parsed text answer.
+            score = 1.0 if is_disaster else 0.0
+
         return PredictResponse(
             text=text,
             is_disaster=is_disaster,
             label="disaster" if is_disaster else "not disaster",
+            score=round(score, 4),
         )
 
 
