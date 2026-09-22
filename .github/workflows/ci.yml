@@ -55,3 +55,22 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  # Guards the one-command deploy path: the compose file and the deploy script
+  # are what anyone cloning the repo actually runs.
+  deploy-stack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lint deploy script
+        run: shellcheck deploy.sh
+
+      - name: Provide the env file compose expects
+        run: cp .env.example .env
+
+      - name: Validate compose file
+        run: docker compose config -q
+
+      - name: Build images
+        run: docker compose build
